@@ -1,0 +1,79 @@
+# -----------------------
+# Python / FastAPI / General
+# -----------------------
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pdb
+*.egg-info/
+*.egg
+dist/
+build/
+.cache/
+
+# -----------------------
+# Virtual Environments
+# -----------------------
+venv/
+.env/
+.venv/
+env/
+pythonenv/
+
+# -----------------------
+# IDE / Editor files
+# -----------------------
+.idea/
+.vscode/
+*.iml
+
+# -----------------------
+# Project-specific ignored files
+# -----------------------
+
+# SQLite DB
+wokelo_blog.db
+
+# Local environment variables
+.env
+*.env
+
+# Logs
+*.log
+test_results_*.log
+
+# HTTP test scratch files
+test_main.http
+
+# -----------------------
+# Alembic
+# -----------------------
+alembic/__pycache__/
+alembic/versions/__pycache__/
+
+# -----------------------
+# app-specific caches
+# -----------------------
+app/__pycache__/
+app/api/__pycache__/
+app/api/v1/__pycache__/
+app/db/__pycache__/
+app/schemas/__pycache__/
+app/services/__pycache__/
+app/services/storage/__pycache__/
+app/utils/__pycache__/
+
+# -----------------------
+# Optional: Ignore uploads or generated content
+# -----------------------
+uploads/
+media/
+tmp/
+temp/
+
+# -----------------------
+# OS-specific
+# -----------------------
+.DS_Store
+Thumbs.db
