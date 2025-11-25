@@ -23,8 +23,6 @@ async def get_current_user(
 ) -> str:
     token = credentials.credentials
     is_valid = await auth_service.validate_token(token)
-    print(is_valid)
-
     if not is_valid:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

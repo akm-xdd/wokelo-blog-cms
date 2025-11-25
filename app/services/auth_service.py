@@ -31,10 +31,8 @@ class AuthService:
 
     async def validate_token(self, token: str) -> bool:
         headers = {"Authorization": f"Bearer {token}"}
-        print("received token : ", token)
         try:
             response = await self._client.get(f"{self.auth_url}/api/validate-token", headers=headers)
-            print(response)
             if response.status_code == 200:
                 data = response.json()
                 return data.get("success", False)

@@ -53,12 +53,9 @@ class PostService:
             page: int = 1,
             page_size: int = 10
     ) -> Tuple[List[PostWithTagsResponse], int]:
-        import time
         skip = (page - 1) * page_size
         posts, total = await self.post_repo.get_filtered(status, sort_by, sort_order, skip, page_size)
-        start = time.time()
         enriched = await self._enrich_with_tags(posts)
-        print(f"Enrichment took: {time.time() - start}s")
         return enriched, total
 
     async def get_by_id(self, post_id: UUID) -> Optional[PostWithTagsResponse]:
