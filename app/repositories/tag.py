@@ -2,7 +2,6 @@ from app.repositories.base import BaseRepository
 from app.models.tag import PrimaryTag, Industry
 from sqlmodel import select
 from typing import Optional, List, Tuple
-from uuid import UUID
 from sqlalchemy import func
 
 

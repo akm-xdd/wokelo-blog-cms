@@ -4,7 +4,7 @@ from fastapi.params import Query
 from sqlmodel.ext.asyncio.session import AsyncSession
 from sqlalchemy.exc import IntegrityError
 from uuid import UUID
-from typing import List, Optional
+from typing import Optional
 
 from app.api.deps import get_db, get_current_user
 from app.services.tag_service import TagService

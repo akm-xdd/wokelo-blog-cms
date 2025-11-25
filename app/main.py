@@ -10,20 +10,39 @@ from app.schemas.common import ErrorResponse
 from sqlmodel.ext.asyncio.session import AsyncSession
 from fastapi.openapi.utils import get_openapi
 from fastapi.middleware.cors import CORSMiddleware
+from app.services.storage.supabase import SupabaseStorage
+import httpx
+
+
+storage_client = None
+auth_client = None
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    global auth_client, storage_client
+
+    auth_client = httpx.AsyncClient(
+        timeout=httpx.Timeout(10),
+        limits=httpx.Limits(max_connections=20, max_keepalive_connections=10),
+        follow_redirects=True
+    )
+    storage_client = SupabaseStorage()
+
     async with AsyncSession(engine) as session:
         await init_db(session)
     yield
+
+    await auth_client.aclose()
 
 
 app = FastAPI(title="Wokelo Blog CMS", lifespan=lifespan)
 
 origins = [
     "http://localhost:4000",
+    "http://localhost:3000",
     "127.0.0.1:4000",
+    "127.0.0.1:3000",
 ]
 
 app.add_middleware(

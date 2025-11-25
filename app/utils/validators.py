@@ -19,9 +19,11 @@ async def validate_tags_exist(session: AsyncSession, primary_tag_id: UUID):
     if not primary:
         raise HTTPException(status_code=404, detail="Primary tag not found")
 
-async def validate_industries_exist(session: AsyncSession, industry_ids: List[UUID]):
-    """Verify all industries exist"""
-    for industry_id in industry_ids:
-        industry = await session.get(Industry, industry_id)
-        if not industry:
-            raise HTTPException(status_code=404, detail=f"Industry {industry_id} not found")
+async def validate_industries_exist(session, industry_ids: List[UUID]):
+    result = await session.exec(
+        select(Industry).where(Industry.id.in_(industry_ids))
+    )
+    found = {industry.id for industry in result.all()}
+    missing = set(industry_ids) - found
+    if missing:
+        raise HTTPException(400, f"Industries not found: {missing}")

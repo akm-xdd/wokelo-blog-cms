@@ -8,7 +8,7 @@ from app.api.deps import get_db
 from app.repositories.activity_log import ActivityLogRepository
 from app.models.activity_log import PostActivityLog
 from app.schemas.activity_log import ActivityLogResponse
-from app.schemas.common import DataResponse, PaginatedResponse
+from app.schemas.common import PaginatedResponse
 
 router = APIRouter(prefix="/activity", tags=["activity"])
 
