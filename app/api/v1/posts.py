@@ -2,7 +2,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlmodel.ext.asyncio.session import AsyncSession
 from uuid import UUID
-from typing import Optional
+from typing import Optional, List
 
 from app.api.deps import get_db, get_current_user
 from app.services.post_service import PostService
@@ -14,12 +14,15 @@ router = APIRouter(prefix="/posts", tags=["posts"])
 def get_post_service(session: AsyncSession = Depends(get_db)) -> PostService:
     return PostService(session)
 
-VALID_SORT_FIELDS = ["created_at", "updated_at", "title", "read_time_minutes"]
+VALID_SORT_FIELDS = ["created_at", "updated_at", "title", "read_time_minutes", "published_at"]
 
 @router.get("", response_model=PaginatedResponse[PostWithTagsResponse])
 async def get_all_posts(
     current_user: str = Depends(get_current_user),
     status: Optional[str] = Query(None),
+    primary_tag_id: Optional[UUID] = Query(None),
+    industry_ids: Optional[str] = Query(None),
+    search: Optional[str] = Query(None),
     sort_by: str = Query("created_at"),
     sort_order: str = Query("desc"),
     page: int = Query(1, ge=1),
@@ -29,7 +32,16 @@ async def get_all_posts(
     if sort_by not in VALID_SORT_FIELDS:
         raise HTTPException(400, f"Invalid sort field. Must be one of: {', '.join(VALID_SORT_FIELDS)}")
 
-    posts, total = await service.get_filtered(status, sort_by, sort_order, page, page_size)
+    parsed_industry_ids = None
+    if industry_ids:
+        try:
+            parsed_industry_ids = [UUID(id.strip()) for id in industry_ids.split(',')]
+        except ValueError:
+            raise HTTPException(400, "Invalid industry_ids format")
+
+    posts, total = await service.get_filtered(
+        status, primary_tag_id, parsed_industry_ids, search, sort_by, sort_order, page, page_size
+    )
     return PaginatedResponse(
         success=True,
         data=posts,

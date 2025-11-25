@@ -48,13 +48,30 @@ class PostService:
     async def get_filtered(
             self,
             status: Optional[str] = None,
+            primary_tag_id: Optional[UUID] = None,
+            industry_ids: Optional[List[UUID]] = None,
+            search: Optional[str] = None,
             sort_by: str = "created_at",
             sort_order: str = "desc",
             page: int = 1,
             page_size: int = 10
     ) -> Tuple[List[PostWithTagsResponse], int]:
         skip = (page - 1) * page_size
-        posts, total = await self.post_repo.get_filtered(status, sort_by, sort_order, skip, page_size)
+
+        industry_id_strs = None
+        if industry_ids:
+            industry_id_strs = [str(id) for id in industry_ids]
+
+        posts, total = await self.post_repo.get_filtered(
+            status,
+            str(primary_tag_id) if primary_tag_id else None,
+            industry_id_strs,
+            search,
+            sort_by,
+            sort_order,
+            skip,
+            page_size
+        )
         enriched = await self._enrich_with_tags(posts)
         return enriched, total
 
@@ -234,12 +251,14 @@ class PostService:
             primary_tag_slug: Optional[str] = None,
             industry_slug: Optional[str] = None,
             search: Optional[str] = None,
+            sort_by: str = "published_at",
+            sort_order: str = "desc",
             page: int = 1,
             page_size: int = 10
     ) -> Tuple[List[PostWithTagsResponse], int]:
         skip = (page - 1) * page_size
         posts, total = await self.post_repo.get_published_filtered(
-            primary_tag_slug, industry_slug, search, skip, page_size
+            primary_tag_slug, industry_slug, search, sort_by, sort_order, skip, page_size
         )
         enriched = await self._enrich_with_tags(posts)
         return enriched, total
