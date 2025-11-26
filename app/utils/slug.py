@@ -1,6 +1,8 @@
 # app/utils/slug.py
 import re
 import unicodedata
+from string import ascii_lowercase, digits
+import random
 
 
 def create_slug(text: str) -> str:
@@ -21,3 +23,7 @@ def create_slug(text: str) -> str:
     text = text.strip('-')
 
     return text
+
+def get_random_string(length: int = 6) -> str:
+    chars = ascii_lowercase + digits
+    return ''.join(random.choices(chars, k=length))

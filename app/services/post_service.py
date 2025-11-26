@@ -12,8 +12,8 @@ from app.models.tag import PostIndustry
 from app.schemas.post import PostCreate, PostUpdate, PostWithTagsResponse
 from app.utils.markdown import calculate_read_time
 from app.utils.time import utc_now
-from app.utils.validators import validate_slug_unique, validate_tags_exist, validate_industries_exist
-from app.utils.slug import create_slug
+from app.utils.validators import get_unique_slug, validate_tags_exist, validate_industries_exist
+from app.utils.slug import create_slug, get_random_string
 
 
 class PostService:
@@ -100,7 +100,7 @@ class PostService:
     async def create(self, data: PostCreate, author_id: str) -> PostWithTagsResponse:
         slug = create_slug(data.title)
 
-        await validate_slug_unique(self.session, slug)
+        slug = await get_unique_slug(self.session, create_slug(data.title))
         await validate_tags_exist(self.session, data.primary_tag_id)
         await validate_industries_exist(self.session, data.industry_ids)
 
@@ -134,8 +134,7 @@ class PostService:
         # Generate new slug if title is being updated
         new_slug = None
         if data.title and data.title != post.title:
-            new_slug = create_slug(data.title)
-            await validate_slug_unique(self.session, new_slug)
+            new_slug = await get_unique_slug(self.session, create_slug(data.title))
 
         if data.primary_tag_id:
             await validate_tags_exist(self.session, data.primary_tag_id)
