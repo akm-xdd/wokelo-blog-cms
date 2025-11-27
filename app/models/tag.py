@@ -1,6 +1,8 @@
-from sqlmodel import Field, SQLModel
+# app/models/tag.py
+from sqlmodel import Field, SQLModel, Column
+from sqlalchemy import TIMESTAMP
 from uuid import UUID, uuid4
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 
 class PrimaryTag(SQLModel, table=True):
     __tablename__ = "primary_tags"
@@ -8,7 +10,11 @@ class PrimaryTag(SQLModel, table=True):
     id: UUID = Field(default_factory=uuid4, primary_key=True)
     name: str = Field(unique=True)
     slug: str = Field(unique=True, index=True)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(
+        default_factory=lambda: datetime.now(UTC),
+        sa_column=Column(TIMESTAMP(timezone=True), nullable=False)
+    )
+
 
 class Industry(SQLModel, table=True):
     __tablename__ = "industries"
@@ -16,7 +22,11 @@ class Industry(SQLModel, table=True):
     id: UUID = Field(default_factory=uuid4, primary_key=True)
     name: str = Field(unique=True)
     slug: str = Field(unique=True, index=True)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(
+        default_factory=lambda: datetime.now(UTC),
+        sa_column=Column(TIMESTAMP(timezone=True), nullable=False)
+    )
+
 
 class PostIndustry(SQLModel, table=True):
     __tablename__ = "post_industries"

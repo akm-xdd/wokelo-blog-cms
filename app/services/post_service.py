@@ -12,8 +12,8 @@ from app.models.tag import PostIndustry
 from app.schemas.post import PostCreate, PostUpdate, PostWithTagsResponse
 from app.utils.markdown import calculate_read_time
 from app.utils.time import utc_now
-from app.utils.validators import get_unique_slug, validate_tags_exist, validate_industries_exist
-from app.utils.slug import create_slug, get_random_string
+from app.utils.validators import validate_tags_exist, validate_industries_exist
+from app.utils.slug import create_slug
 
 
 class PostService:
@@ -98,32 +98,34 @@ class PostService:
         return await self._enrich_with_tags(posts)
 
     async def create(self, data: PostCreate, author_id: str) -> PostWithTagsResponse:
-        slug = create_slug(data.title)
-
-        slug = await get_unique_slug(self.session, create_slug(data.title))
         await validate_tags_exist(self.session, data.primary_tag_id)
         await validate_industries_exist(self.session, data.industry_ids)
 
         post = Post(
             **data.model_dump(exclude={'industry_ids', 'username'}),
-            slug=slug,
+            slug="temp",
             author_id=author_id,
             updated_by=author_id,
             read_time_minutes=calculate_read_time(data.content_markdown)
         )
-        created_post = await self.post_repo.create(post)
+
+        self.session.add(post)
+        await self.session.flush()
+
+        post.slug = f"{create_slug(data.title)}-{post.id}"
 
         unique_industry_ids = list(dict.fromkeys(data.industry_ids))
-
         for industry_id in unique_industry_ids:
             self.session.add(PostIndustry(
-                post_id=created_post.id,
+                post_id=post.id,
                 industry_id=industry_id
             ))
-        await self.session.commit()
 
-        await self.activity_repo.log(created_post.id, author_id, 'create')
-        result = await self._enrich_with_tags([created_post])
+        await self.session.commit()
+        await self.session.refresh(post)
+
+        await self.activity_repo.log(post.id, author_id, 'create')
+        result = await self._enrich_with_tags([post])
         return result[0]
 
     async def update(self, post_id: UUID, data: PostUpdate, user_id: str) -> Optional[PostWithTagsResponse]:
@@ -131,10 +133,9 @@ class PostService:
         if not post:
             return None
 
-        # Generate new slug if title is being updated
         new_slug = None
         if data.title and data.title != post.title:
-            new_slug = await get_unique_slug(self.session, create_slug(data.title))
+            new_slug = f"{create_slug(data.title)}-{post_id}"
 
         if data.primary_tag_id:
             await validate_tags_exist(self.session, data.primary_tag_id)
@@ -150,7 +151,6 @@ class PostService:
                 changed_fields[field] = {"old": getattr(post, field), "new": value}
                 setattr(post, field, value)
 
-        # Set new slug if title changed
         if new_slug:
             changed_fields['slug'] = {"old": post.slug, "new": new_slug}
             post.slug = new_slug
